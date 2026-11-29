@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
-import { RequestFlow, type FlowLane } from "@/components/portfolio/request-flow";
-import { SkillBadges } from "@/components/skill-badges";
+import { CaseDiagram } from "@/components/portfolio/case-diagram";
+import {
+  SystemDiagram,
+  type DiagramTier,
+} from "@/components/portfolio/system-diagram";
 import { portfolioSchema } from "@/lib/schema";
 import {
   OG_IMAGE,
@@ -36,9 +39,11 @@ export const metadata: Metadata = {
    of the work; this page only carries what needs the detail. */
 type CaseStudy = {
   title: string;
+  /* Names the exported drawing: public/images/portfolio/<slug>.svg. */
+  slug: string;
   project: string;
   url?: string;
-  figure: { lanes: FlowLane[]; caption: string };
+  figure: DiagramTier[];
   problem: string;
   solution: string[];
   results: string[];
@@ -48,103 +53,123 @@ type CaseStudy = {
 
 const cases: CaseStudy[] = [
   {
-    title: "다섯 개로 늘어난 앱에서, 함께 쓸 것과 나눌 것을 정한 경험",
+    title: "앱이 계속 늘어나는 저장소에서, 함께 쓸 것과 나눌 것을 정한 경험",
+    slug: "case-1-catalog",
     project: "리워드롭",
-    figure: {
-      lanes: [
-        {
-          label: "이전",
-          steps: [
-            { label: "앱마다 버전을 따로 적음" },
-            {
-              label: "같은 표기도 앱마다 다르게 설치",
-              note: "Tailwind 3벌 · Node 타입 4벌",
-              key: true,
-            },
-            { label: "Next 15 · 16이 섞임" },
-          ],
-        },
-        {
-          label: "이후",
-          steps: [
-            {
-              label: "버전 목록 한 곳",
-              note: "pnpm catalog",
-              key: true,
-            },
-            { label: "앱은 목록을 가리키기만" },
-            { label: "올릴 때는 목록 한 줄만" },
-          ],
-        },
-        {
-          label: "넣을지 판단",
-          steps: [
-            { label: "두 앱 이상이 쓰는가" },
-            { label: "예 → 목록에", key: true },
-            { label: "아니오 → 그 앱에만", note: "매체사 콘솔 전용 24종" },
-          ],
-        },
-      ],
-      caption:
-        "코드가 아니라 라이브러리와 그 버전을 함께 씁니다. 그 위의 코드는 앱마다 따로 둡니다.",
-    },
+    figure: [
+      {
+        label: "`pnpm-workspace.yaml` · catalog",
+        nodes: [
+          { name: "next: 16.2.4", code: true, focus: true },
+          { name: "@sentry/nextjs: ^10.71.0", code: true },
+          { name: "@types/node: ^22", code: true },
+          { name: "그 밖의 공용 의존성", detail: "버전은 이 목록에만 적음" },
+        ],
+        link: "각 앱 `package.json`은 `\"next\": \"catalog:\"`처럼 목록을 가리키기만 함",
+      },
+      {
+        label: "`apps/*`",
+        nodes: [
+          { name: "offers", code: true },
+          { name: "help", code: true },
+          { name: "event", code: true },
+          { name: "multi-mission", code: true },
+          { name: "media", code: true },
+        ],
+        link: "`pnpm-lock.yaml`의 catalogs 슬롯 하나로 해석",
+      },
+      {
+        label: "설치 결과",
+        nodes: [
+          {
+            name: "라이브러리마다 버전 하나",
+            detail: "같은 표기가 앱마다 다른 버전으로 깔리던 경로가 사라짐",
+            focus: true,
+          },
+          { name: "@types/node", code: true, detail: "4벌 → 1벌" },
+          { name: "tailwindcss", code: true, detail: "3벌 → 2벌" },
+        ],
+      },
+      {
+        label: "목록에 넣지 않은 것",
+        aside: true,
+        nodes: [
+          {
+            name: "packages/* peerDependencies",
+            code: true,
+            detail: "라이브러리가 받는 범위(`react ^19.0.0`)는 넓게 유지",
+          },
+          {
+            name: "한 앱만 쓰는 의존성",
+            detail: "그 앱의 `package.json`에 직접 적음",
+          },
+        ],
+      },
+    ],
     problem:
-      "앱이 다섯 개로 늘자, 같은 라이브러리가 앱마다 다른 버전으로 돌고 있었습니다. 처음에는 오퍼월과 고객센터, 앱 두 개였습니다. 이벤트, 멀티미션, 매체사 콘솔이 차례로 붙었습니다. 한 앱만 Next 16이고 나머지 세 앱은 15에 머물렀습니다. 버전을 똑같이 적은 라이브러리도 문제였습니다. 버전을 앱마다 따로 정하다 보니 Tailwind가 세 가지 버전으로 깔려 있었습니다. 한 앱에서 확인한 동작이 다른 앱에서도 같다고 말할 수 없었습니다.",
+      "앱이 하나둘 늘어나면서, 같은 라이브러리가 앱마다 다른 버전으로 돌기 시작했습니다. 한 저장소에서 여러 앱을 함께 관리했지만, 버전은 앱마다 따로 정했습니다. 앱마다 업그레이드 시점이 달라 프레임워크의 메이저 버전까지 갈렸습니다. 버전을 똑같이 적은 라이브러리조차 앱마다 다른 버전으로 깔려 있었습니다. 한 앱에서 확인한 동작이 다른 앱에서도 같다고 말할 수 없었습니다.",
     solution: [
       "업그레이드가 밀리는 것은 결과였고, 원인은 버전을 앱마다 따로 정하는 구조였습니다. 여러 앱이 함께 쓰는 라이브러리는 버전을 한 곳의 목록에만 적었습니다. 앱은 그 목록을 가리키기만 합니다. 목록에 적힌 라이브러리는 모든 앱에서 같은 버전 하나로 설치됩니다.",
-      "한 번에 바꾸지 않고 위험이 낮은 순서로 세 번에 나눴습니다. 먼저 이미 표기가 같은 29종을 옮겼습니다. 다음으로 메이저 버전이 같은 4종을 맞췄습니다. Next와 Sentry처럼 메이저가 갈린 것은 세 앱을 먼저 올린 뒤에 목록에 넣었습니다. 단계마다 네 앱을 빌드하고 기존 테스트 398건을 돌렸습니다.",
-      "넣지 않을 것도 정했습니다. 공용 라이브러리가 받는 React 버전은 일부러 넓게 열어 두었습니다. 앱과 같은 값으로 묶으면 라이브러리가 쓸 수 있는 범위가 좁아지기 때문입니다. 매체사 콘솔을 옮길 때는 다른 앱도 쓰는 7종만 목록에 넣었습니다. 콘솔만 쓰는 24종은 콘솔 안에 두었습니다.",
+      "한 번에 바꾸지 않고 위험이 낮은 순서로 나눠 옮겼습니다. 먼저 표기가 이미 같은 라이브러리를 옮겼습니다. 다음으로 메이저 버전이 같은 것을 맞췄습니다. 메이저 버전이 갈린 프레임워크는 뒤처진 앱을 먼저 올린 뒤에 목록에 넣었습니다. 단계마다 모든 앱을 빌드하고 기존 테스트를 전부 돌렸습니다.",
+      "넣지 않을 것도 정했습니다. 공용 라이브러리가 받는 React 버전은 일부러 넓게 열어 두었습니다. 앱과 같은 값으로 묶으면 라이브러리가 쓸 수 있는 범위가 좁아지기 때문입니다. 새 앱을 들여올 때도 같은 기준을 썼습니다. 다른 앱도 쓰는 라이브러리만 목록에 넣고, 그 앱만 쓰는 것은 그 앱 안에 두었습니다.",
     ],
     results: [
-      "다섯 앱의 Next · Sentry 버전을 하나로 통일",
-      "같은 라이브러리의 중복 설치 감소: Tailwind 3벌 → 2벌, Node 타입 4벌 → 1벌",
-      "목록에서 관리하는 라이브러리 43종",
-      "React Compiler 도입 때 버전은 목록 한 줄만 추가",
+      "모든 앱의 프레임워크 · 에러 수집 도구 버전을 하나로 통일",
+      "한 라이브러리가 여러 버전으로 깔리던 문제 감소: Tailwind 3벌 → 2벌, Node 타입 4벌 → 1벌",
+      "새 컴파일러를 앱 전체에 도입할 때도 버전은 목록 한 줄만 추가",
     ],
     openIssue:
       "목록을 쓰라고 강제하는 장치는 아직 없습니다. 새 라이브러리를 앱에 직접 적어도 검사에서 걸리지 않습니다.",
   },
   {
     title: "어떤 버전의 앱에서 열려도 동작하도록, 앱과 웹의 연결 구조를 설계한 경험",
+    slug: "case-2-bridge",
     project: "리워드롭",
-    figure: {
-      lanes: [
-        {
-          label: "이전",
-          steps: [
-            { label: "앱이 자기 버전을 알려줌" },
-            { label: "웹이 모르는 버전", note: "예: iOS v1", key: true },
-            { label: "일반 웹 방식으로 처리", note: "닫기 · 참여가 동작하지 않음" },
-          ],
-        },
-        {
-          label: "버전 고르기",
-          steps: [
-            { label: "웹이 모르는 버전" },
-            {
-              label: "같은 플랫폼의 아래 버전으로",
-              note: "iOS v1 → iOS v0",
-              key: true,
-            },
-            { label: "내려간 일을 기록" },
-          ],
-        },
-        {
-          label: "기능 확인",
-          steps: [
-            { label: "쓰기 전에 기능이 있는지 확인" },
-            {
-              label: "없거나 응답이 없음",
-              note: "'확인할 수 없음'으로 따로 표시",
-              key: true,
-            },
-            { label: "'설치 안 됨'과 구분해 다시 시도 안내" },
-          ],
-        },
-      ],
-      caption:
-        "웹이 모르는 버전이 와도, 닫기와 참여 같은 기본 동작은 살아 있어야 합니다.",
-    },
+    figure: [
+      {
+        label: "매체사 앱 (Android · iOS SDK)",
+        nodes: [
+          { name: "Android v0", code: true },
+          { name: "Android v1", code: true },
+          { name: "iOS v0", code: true },
+          {
+            name: "웹보다 먼저 나온 버전",
+            detail: "예: iOS v1. 웹에는 아직 구현이 없음",
+          },
+        ],
+        link: "WebView가 `env` · `version`을 웹에 전달",
+      },
+      {
+        label: "웹 (Next.js) · 브리지 선택",
+        nodes: [
+          {
+            name: "getBridge(env, version)",
+            code: true,
+            focus: true,
+            detail: "없는 버전이면 같은 플랫폼 하위 버전으로. 폴백은 Sentry에 한 번 기록",
+          },
+          {
+            name: "bridges satisfies Record<string, Bridge>",
+            code: true,
+            detail: "`close` · `join` · `installCheck` 모두 필수. 빠지면 빌드 실패",
+          },
+        ],
+        link: "`installCheck(packageName)` → `boolean | null`. 응답은 순번 registry id로 짝지음",
+      },
+      {
+        label: "호출부 판정",
+        nodes: [
+          { name: "true", code: true, detail: "광고 참여 진행" },
+          { name: "false", code: true, detail: "앱 설치 안내" },
+          {
+            name: "null",
+            code: true,
+            focus: true,
+            detail: "판정 불가. 재시도 안내, Sentry에 `BridgeError`로 기록",
+          },
+        ],
+      },
+    ],
     problem:
       "웹이 모르는 버전의 앱에서 열리면, 핵심 기능이 에러 없이 멈췄습니다. 리워드롭은 매체사 앱 안에 띄운 웹 화면에서 동작합니다. 웹은 배포하는 순간 모두에게 바뀌지만, 앱은 사용자가 업데이트해야 바뀝니다. 그래서 같은 웹 화면이 여러 버전의 앱 안에서 동시에 열립니다. 모르는 버전에서는 닫기 버튼을 눌러도 반응이 없었습니다. 광고 참여는 앱이 아닌 웹 화면 안에서 링크만 열었습니다. 웹은 '앱에 그 기능이 없는 경우'와 '광고 앱을 설치하지 않은 경우'도 구분하지 못했습니다. 이 모든 일이 조용히 일어나서 아무도 알아챌 수 없었습니다.",
     solution: [
@@ -154,7 +179,7 @@ const cases: CaseStudy[] = [
     ],
     results: [
       "모르는 버전의 앱에서도 닫기와 참여가 동작",
-      "플랫폼 · 버전별 구현 4개가 같은 약속을 지키는지 빌드에서 검사",
+      "플랫폼 · 버전별 구현이 모두 같은 약속을 지키는지 빌드에서 검사",
       "'확인할 수 없음'을 '설치 안 됨'과 분리",
     ],
     openIssue:
@@ -162,54 +187,59 @@ const cases: CaseStudy[] = [
   },
   {
     title: "느린 응답 하나 때문에 화면 전체가 비지 않도록, 준비된 부분부터 보여준 경험",
+    slug: "case-3-streaming",
     project: "리워드롭",
     url: "https://ivekorea.notion.site/13471551813f80448fcbf68005063d4a?pvs=74",
-    figure: {
-      lanes: [
-        {
-          label: "이전",
-          steps: [
-            { label: "모든 데이터를 기다림" },
-            { label: "가장 느린 응답까지 대기", key: true },
-            { label: "그동안 빈 화면" },
-          ],
-        },
-        {
-          label: "이후",
-          steps: [
-            { label: "화면 뼈대를 먼저 보여줌" },
-            {
-              label: "영역마다 따로 기다림",
-              note: "각자 자기 데이터만",
-              key: true,
-            },
-            { label: "준비된 영역부터 채움" },
-          ],
-        },
-        {
-          label: "화면이 뜬 뒤",
-          steps: [
-            { label: "서버에서 받은 데이터를 그대로 사용" },
-            {
-              label: "같은 요청을 다시 보내지 않음",
-              note: "정해진 시간 동안은 재사용",
-              key: true,
-            },
-            { label: "홈을 떠나면 비움", note: "돌아오면 새로 받음" },
-          ],
-        },
-      ],
-      caption:
-        "느린 영역은 자기 자리만 늦게 채우고, 서버에서 이미 받은 데이터는 다시 받지 않습니다.",
-    },
+    figure: [
+      {
+        label: "브라우저 (매체사 앱 속 WebView)",
+        nodes: [
+          { name: "HTML 스트림 수신", detail: "셸이 먼저 오고, 경계마다 채워짐" },
+          {
+            name: "React Query 캐시",
+            detail: "`staleTime` 3~5분 동안 다시 요청하지 않음. 홈을 떠날 때 무효화",
+          },
+        ],
+        link: "셸 HTML을 먼저 받고, 경계가 준비될 때마다 이어서 스트리밍으로 받음",
+      },
+      {
+        label: "Next.js 서버 (App Router)",
+        nodes: [
+          { name: "셸", detail: "네트워크를 타지 않는 await만 남김" },
+          {
+            name: "`<Suspense>` 경계 × 섹션",
+            focus: true,
+            detail: "경계마다 자기 prefetch만 기다림",
+          },
+          {
+            name: "HydrationBoundary",
+            code: true,
+            detail: "서버에서 받은 값을 클라이언트 캐시로 넘김",
+          },
+        ],
+        link: "서버 간 요청. 토큰과 사용자 IP(`x-forwarded-for`)를 함께 전달",
+      },
+      {
+        label: "API (FastAPI · AWS Lambda)",
+        nodes: [
+          { name: "광고 목록", detail: "가장 느린 응답. 따로 스트리밍" },
+          { name: "포인트 · 부스팅 · 배너 등" },
+        ],
+        link: "SQLAlchemy (async)",
+      },
+      {
+        label: "MySQL",
+        nodes: [{ name: "광고 · 매체 · 유저 데이터" }],
+      },
+    ],
     problem:
       "가장 느린 응답 하나가 화면 전체를 붙잡고 있었습니다. 오퍼월 화면은 여러 곳에서 데이터를 받아 그립니다. 그런데 모든 데이터를 다 받은 뒤에야 화면을 그리는 구조였습니다. 광고 목록처럼 느린 응답이 있는 화면은 처음부터 끝까지 비어 있었습니다. 영역마다 준비해 둔 로딩 표시도 한 번도 보이지 않았습니다.",
     solution: [
       "화면을 영역으로 나눠, 준비된 영역부터 채워지게 했습니다. 화면 뼈대를 먼저 보내고, 각 영역은 자기 데이터만 기다립니다. 페이지 전체에 로딩 화면 하나를 씌우는 방법은 결국 모두가 함께 기다리게 해서 쓰지 않았습니다. 공통 데이터를 모든 페이지가 공유하는 틀에서 받는 방법도 버렸습니다. 그러면 모든 페이지가 그만큼 늦게 시작합니다.",
-      "홈에서 같은 데이터를 두 번 받던 요청 3개를 없앴습니다. 데이터 10개 중 3개는 서버에서 받아 보여준 직후, 브라우저에서 같은 요청을 또 보냈습니다. 세 곳 모두 캐시 설정 문제였지만 원인은 조금씩 달랐습니다. '홈에 다시 들어오면 새로 받는다'는 원래 동작은 홈을 떠날 때 캐시를 비우는 방식으로 지켰습니다.",
+      "홈에서 같은 데이터를 두 번 받던 요청을 없앴습니다. 일부 데이터는 서버에서 받아 보여준 직후, 브라우저에서 같은 요청을 또 보냈습니다. 모두 캐시 설정 문제였지만 원인은 조금씩 달랐습니다. '홈에 다시 들어오면 새로 받는다'는 원래 동작은 홈을 떠날 때 캐시를 비우는 방식으로 지켰습니다.",
     ],
     results: [
-      "4개 화면에 적용 (홈 · 광고 목록 · 스토어 2종)",
+      "홈 · 광고 목록 · 스토어 화면에 적용",
       "홈에 들어올 때 중복 요청 3개 → 0개",
     ],
     openIssue:
@@ -218,39 +248,55 @@ const cases: CaseStudy[] = [
   {
     title:
       "견적서 PDF를 만드는 동안 화면이 멈추지 않게 하고, 쓴 메모리까지 돌려받은 경험",
+    slug: "case-4-pdf-worker",
     project: "찾아옥외",
     url: "https://findooh.co.kr",
-    figure: {
-      lanes: [
-        {
-          label: "이전",
-          steps: [
-            { label: "다운로드 클릭" },
-            {
-              label: "화면과 같은 곳에서 PDF 생성",
-              note: "30장이 넘으면 화면이 멈출 수 있음",
-              key: true,
-            },
-            { label: "클릭 · 스크롤이 먹통" },
-          ],
-        },
-        {
-          label: "이후",
-          steps: [
-            { label: "다운로드 클릭" },
-            { label: "다운로드마다 작업을 새로 시작" },
-            {
-              label: "백그라운드에서 PDF 생성",
-              note: "화면은 계속 동작",
-              key: true,
-            },
-            { label: "파일을 받으면 작업째로 종료" },
-          ],
-        },
-      ],
-      caption:
-        "PDF는 화면 밖에서 만들고, 다 만들면 작업과 데이터를 함께 버립니다.",
-    },
+    figure: [
+      {
+        label: "메인 스레드 (React UI)",
+        nodes: [
+          {
+            name: "new Worker(new URL(...))",
+            code: true,
+            detail: "다운로드할 때마다 생성. URL은 인라인으로 둬야 번들러가 인식",
+          },
+          {
+            name: "견적 데이터 쿼리",
+            detail: "`gcTime: 0`. 다운로드가 끝나면 캐시에서 바로 삭제",
+          },
+        ],
+        link: "comlink `wrap` · `expose`. `postMessage`를 함수 호출처럼 감쌈",
+      },
+      {
+        label: "Worker 스레드",
+        nodes: [
+          {
+            name: "@react-pdf/renderer",
+            code: true,
+            focus: true,
+            detail: "견적서 Document · Page 렌더. 화면은 계속 동작",
+          },
+          {
+            name: "네이버 Static Map 이미지",
+            detail: "매체마다 위치 지도. 매체가 많을수록 페이지가 늘어남",
+          },
+        ],
+        link: "완성된 PDF를 `Blob`으로 반환",
+      },
+      {
+        label: "메인 스레드 (다운로드 후)",
+        nodes: [
+          { name: "Blob 파일 저장" },
+          { name: "proxy[releaseProxy]()", code: true, detail: "프록시 참조 해제" },
+          {
+            name: "worker.terminate()",
+            code: true,
+            focus: true,
+            detail: "Worker가 쓴 메모리를 통째로 회수",
+          },
+        ],
+      },
+    ],
     problem:
       "매체를 많이 고를수록, PDF를 만드는 동안 화면이 멈출 위험이 커졌습니다. 찾아옥외에서는 고른 매체로 견적서를 PDF로 내려받을 수 있습니다. 매체마다 지도 이미지가 들어가서, 매체가 많을수록 PDF도 길어졌습니다. 그런데 PDF는 화면을 그리는 곳과 같은 곳에서 만들어지고 있었습니다. 사용하던 도구의 공식 문서도 30장이 넘으면 화면이 멈출 수 있다고 안내했습니다.",
     solution: [
@@ -267,13 +313,22 @@ const cases: CaseStudy[] = [
   },
 ];
 
+/* The drawing's text alternative: where the request goes, tier by tier. */
+function diagramAlt(study: CaseStudy) {
+  const path = study.figure
+    .filter((tier) => !tier.aside)
+    .map((tier) => tier.label.replaceAll("`", ""))
+    .join(" → ");
+  return `${study.title} 구성도: ${path}`;
+}
+
 function ExternalLink({ href }: { href: string }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1 rounded-md font-mono text-xs text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="inline-flex items-center gap-1 rounded-sm text-sm text-muted underline decoration-border underline-offset-4 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       {new URL(href).host}
       <span aria-hidden="true">↗</span>
@@ -284,7 +339,7 @@ function ExternalLink({ href }: { href: string }) {
 
 function PartLabel({ children }: { children: string }) {
   return (
-    <h3 className="font-mono text-xs font-medium tracking-wider text-muted">
+    <h3 className="text-sm font-semibold text-foreground">
       {children}
     </h3>
   );
@@ -306,7 +361,10 @@ export default function PortfolioPage() {
           돌아가는가. 문제가 생길 때마다 급하게 고치기보다, 처음부터 구조로 답하려고
           합니다.
         </p>
-        <SkillBadges skills={SKILLS} />
+        <p className="mt-6 text-sm leading-relaxed text-muted">
+          <span className="me-2 font-medium text-foreground">주로 쓰는 기술</span>
+          {SKILLS.join(" · ")}
+        </p>
       </header>
 
       <ol className="mt-16 space-y-20">
@@ -314,15 +372,12 @@ export default function PortfolioPage() {
           <li key={study.title}>
             <article aria-labelledby={`case-${index + 1}`}>
               <div data-reveal="">
-                <p className="font-mono text-xs text-muted">
-                  <span className="me-2 text-sm text-accent">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  {study.project}
+                <p className="text-sm text-muted">
+                  사례 {index + 1} · {study.project}
                 </p>
                 <h2
                   id={`case-${index + 1}`}
-                  className="mt-2 scroll-mt-28 text-lg font-bold leading-snug tracking-tight sm:text-xl"
+                  className="mt-1 scroll-mt-28 text-lg font-bold leading-snug tracking-tight sm:text-xl"
                 >
                   {study.title}
                 </h2>
@@ -340,10 +395,15 @@ export default function PortfolioPage() {
               </div>
 
               <div data-reveal="" className="mt-6">
-                <RequestFlow
-                  title={study.title}
-                  lanes={study.figure.lanes}
-                  caption={study.figure.caption}
+                <CaseDiagram
+                  slug={study.slug}
+                  alt={diagramAlt(study)}
+                  fallback={
+                    <SystemDiagram
+                      title={`${study.title} 구성도`}
+                      tiers={study.figure}
+                    />
+                  }
                 />
               </div>
 
@@ -365,30 +425,19 @@ export default function PortfolioPage() {
                 </section>
                 <section>
                   <PartLabel>결과</PartLabel>
-                  <ul className="mt-2 flex flex-wrap gap-2">
+                  <ul className="mt-2 list-disc space-y-1 ps-5 tabular-nums text-foreground marker:text-muted">
                     {study.results.map((result) => (
-                      <li
-                        key={result}
-                        className="rounded-md border border-border px-2.5 py-1 font-mono text-xs tabular-nums text-foreground"
-                      >
-                        {result}
-                      </li>
+                      <li key={result}>{result}</li>
                     ))}
                   </ul>
                 </section>
+                {study.openIssue ? (
+                  <section>
+                    <PartLabel>아직 풀지 못한 것</PartLabel>
+                    <p className="mt-2">{study.openIssue}</p>
+                  </section>
+                ) : null}
               </div>
-
-              {study.openIssue ? (
-                <aside
-                  data-reveal=""
-                  className="mt-8 rounded-xl border border-dashed border-border p-4 sm:p-5"
-                >
-                  <h3 className="text-sm font-semibold">아직 풀지 못한 것</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {study.openIssue}
-                  </p>
-                </aside>
-              ) : null}
             </article>
           </li>
         ))}

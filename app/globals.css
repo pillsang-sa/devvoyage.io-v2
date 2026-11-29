@@ -60,15 +60,15 @@ body {
 /* ---------------------------------------------------------------------------
    Entrance animations
 
-   Both run without a line of JavaScript, and — this is the part worth keeping —
-   neither can leave content stranded. An earlier cut hid the sections in CSS and
+   It runs without a line of JavaScript, and — this is the part worth keeping —
+   it cannot leave content stranded. An earlier cut hid the sections in CSS and
    had an IntersectionObserver uncover them, which meant a visitor whose script
    never ran, for any reason at all, read a page with no work history on it. A
    `<noscript>` fallback does not save that: script being *enabled but broken*
    (a dropped chunk, a blocking extension) is the common case, and `<noscript>`
    is inert there.
 
-   So nothing here sets a resting `opacity: 0`. Both keyframe sets animate *from*
+   So nothing here sets a resting `opacity: 0`. The keyframes animate *from*
    hidden and leave the closing frame implicit, which CSS fills from the
    element's own value — visible. Fill modes cover the run-up. The worst a
    failure can do is skip the animation.
@@ -81,25 +81,6 @@ body {
   }
 }
 
-@keyframes badge-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-@keyframes badge-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-/* The badges sit above the fold, so they play once on load, staggered by an
-   inline `animation-delay`; `backwards` holds the opening frame through it. */
-[data-badge] {
-  animation: badge-in 350ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
 /* Sections are driven by scroll position instead of time. Where `view()` is not
    understood the declaration is dropped and the animation falls back to the
    document timeline: everything simply fades in once at load. */
@@ -108,12 +89,6 @@ body {
     animation: reveal-in 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-timeline: view();
     animation-range: entry 0% cover 20%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-badge] {
-    animation-name: badge-fade;
   }
 }
 
