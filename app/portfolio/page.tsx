@@ -37,7 +37,6 @@ export const metadata: Metadata = {
 type CaseStudy = {
   title: string;
   project: string;
-  meta: string;
   url?: string;
   figure: { lanes: FlowLane[]; caption: string };
   problem: string;
@@ -51,7 +50,6 @@ const cases: CaseStudy[] = [
   {
     title: "다섯 개로 늘어난 앱에서, 함께 쓸 것과 나눌 것을 정한 경험",
     project: "리워드롭",
-    meta: "아이브코리아 · 2025.01 ~ 2026.11 · 오퍼월 · 고객센터 · 이벤트 · 멀티미션 · 매체사 콘솔, 한 저장소의 앱 5개",
     figure: {
       lanes: [
         {
@@ -112,7 +110,6 @@ const cases: CaseStudy[] = [
   {
     title: "어떤 버전의 앱에서 열려도 동작하도록, 앱과 웹의 연결 구조를 설계한 경험",
     project: "리워드롭",
-    meta: "아이브코리아 · 2026.10 ~ 2026.11 · Android/iOS 앱과 앱 속 웹 화면 사이의 연결 구조",
     figure: {
       lanes: [
         {
@@ -169,7 +166,6 @@ const cases: CaseStudy[] = [
   {
     title: "느린 응답 하나 때문에 화면 전체가 비지 않도록, 준비된 부분부터 보여준 경험",
     project: "리워드롭",
-    meta: "아이브코리아 · 2024.05 ~ 2026.11 · Android/iOS 앱 안의 웹 화면으로 동작하는 오퍼월 서비스",
     url: "https://ivekorea.notion.site/13471551813f80448fcbf68005063d4a?pvs=74",
     figure: {
       lanes: [
@@ -226,7 +222,6 @@ const cases: CaseStudy[] = [
     title:
       "견적서 PDF를 만드는 동안 화면이 멈추지 않게 하고, 쓴 메모리까지 돌려받은 경험",
     project: "찾아옥외",
-    meta: "아이브코리아 · 2023.03 ~ 2024.04 · 지도에서 옥외광고 매체를 찾고 견적을 받는 B2C 중개 플랫폼",
     url: "https://findooh.co.kr",
     figure: {
       lanes: [
@@ -340,11 +335,8 @@ export default function PortfolioPage() {
                 data-reveal=""
                 className="mt-2 border-b-2 border-border-strong pb-3"
               >
-                <p className="font-mono text-xs leading-relaxed text-muted">
-                  {study.meta}
-                </p>
                 {study.url ? (
-                  <p className="mt-1">
+                  <p>
                     <ExternalLink href={study.url} />
                   </p>
                 ) : null}
