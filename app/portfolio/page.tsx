@@ -314,10 +314,6 @@ export default function PortfolioPage() {
           돌아가는가. 문제가 생길 때마다 급하게 고치기보다, 처음부터 구조로 답하려고
           합니다.
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-          이력서에 적은 일 가운데, 어떤 문제를 만났고 어떻게 풀었는지 자세히
-          이야기할 수 있는 네 가지를 골랐습니다.
-        </p>
         <SkillBadges skills={SKILLS} />
       </header>
 
